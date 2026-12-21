@@ -147,6 +147,16 @@ class AttentionImpl<ISA::VEC16, scalar_t, head_dim, kv_cache_scalar_t,
     attention_iteration(CPU_ATTENTION_PARAMS);
   }
 
+  // TileGemm161 reads FP32 Q, so never take the VEC BF16 Q x K copy.
+  void copy_q_heads_tile(scalar_t* __restrict__ src,
+                         float* __restrict__ q_buffer, const int32_t q_num,
+                         const int32_t q_heads_per_kv,
+                         const int64_t q_num_stride,
+                         const int64_t q_head_stride, float scale) {
+    this->copy_q_heads_tile_fp32(src, q_buffer, q_num, q_heads_per_kv,
+                                 q_num_stride, q_head_stride, scale);
+  }
+
   // k_cache_token_group_stride: stride of K cache when move to next
   // BlockSizeAlignment tokens in a block
   constexpr static int64_t k_cache_token_group_stride(
